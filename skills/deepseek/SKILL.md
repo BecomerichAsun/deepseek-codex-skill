@@ -10,11 +10,11 @@ Use the `deepseek-harness` MCP server only when the user explicitly asks to use 
 ## Routing rules
 
 1. Use Beijing time (`Asia/Shanghai`). Do not call DeepSeek during `09:00–12:00` or `14:00–18:00` unless the user explicitly says to ignore peak hours or use DeepSeek during peak hours. For an explicit override, pass `allow_peak: true`.
-2. Outside those windows, call `deepseek_chat` or `deepseek_chat_stream` with `model: "auto"` unless the user explicitly selects a model.
-3. Let the MCP server route difficulty automatically:
-   - Simple lookup, short rewrite, small calculation: V4-Flash, low effort.
-   - Code changes, debugging, architecture, security, multi-step reasoning, or tool use: V4-Pro, maximum effort.
-4. Prefer non-thinking for simple tasks. Enable thinking only when it materially improves correctness.
+2. Outside those windows, prefer `deepseek_chat` with `model: "deepseek-v4-flash"` and `enable_thinking: false` by default. Use `auto` or `deepseek-v4-pro` only when the user explicitly asks for Pro/deep reasoning, or when the task is genuinely high-complexity.
+3. Treat Flash as the default developer model:
+   - Simple lookup, short rewrite, document check, small UI/code patch, bounded file edit, and ordinary review: V4-Flash, low effort, thinking off.
+   - Use V4-Pro only for architecture, security, complex debugging, migration, multi-step cross-system reasoning, or when the user explicitly requests it.
+4. Prefer non-thinking by default. Enable thinking only when it materially improves correctness and the task complexity justifies the cost.
 5. Never expose or repeat `DEEPSEEK_API_KEY`.
 
 ### Routing dimensions
@@ -39,7 +39,7 @@ Use a skill-level reasoning band before mapping to the Harness controls:
 
 - **L0 / none**：格式转换、字段提取、短句改写；thinking 关闭，Flash/low。
 - **L1 / low**：项目概览、简单事实整理、单文件说明；thinking 关闭，Flash/low。
-- **L2 / standard**：有限范围的多文件分析、API 契约梳理、一般代码审查；必要时启用 thinking，使用 auto 路由并限制输出。
+- **L2 / standard**：有限范围的多文件分析、API 契约梳理、一般代码审查；默认仍优先 Flash/off，只有复杂度确实需要时才启用 thinking 或 auto。
 - **L3 / max**：架构、安全、调试、迁移、复杂多步骤决策；auto 路由 Pro/max，保留更高输出预算。
 
 这些是 skill 的任务分级，不代表 MCP 一定暴露四种底层模型或 effort 参数，也不得作为用户可见的实际模型名称。最终只能使用工具实际支持的 `model`、`enable_thinking` 和 `max_tokens`，并在结果中报告 MCP 返回的真实模型路由、effort 和 thinking 状态；未返回时写“未返回”，不得根据 L0–L3 自行推断。
@@ -66,7 +66,7 @@ When this skill is active, treat Codex as the task manager and DeepSeek as the d
 6. Immediately stopping and correcting drift with a short targeted retry that states the violated constraint and supplies only the missing evidence.
 7. Performing only the final evidence check, contradiction check, and concise handoff; do not redo the full implementation reasoning unless DeepSeek is unavailable or the result is materially unsafe.
 
-For coding tasks, do not use DeepSeek merely as a reviewer after Codex already implemented the change. Prefer this loop: Codex frames boundary and evidence → DeepSeek proposes the minimal implementation → Codex applies/verifies → DeepSeek may perform one bounded post-change review only when useful.
+For coding tasks, do not use DeepSeek merely as a reviewer after Codex already implemented the change. Prefer this loop: Codex frames boundary and evidence → DeepSeek proposes the minimal implementation → Codex applies/verifies → DeepSeek may perform one bounded post-change review only when useful. The first coding call should still prefer Flash unless the user explicitly requests Pro or the task is clearly high-complexity.
 
 #### Context ownership and token budget
 
@@ -143,7 +143,7 @@ Keep orchestration logs compact. Show important phase transitions so the user ca
 
 ## Usage
 
-For a normal request, invoke `deepseek_chat` with the user's content as `messages` and `model: "auto"`.
+For a normal request, invoke `deepseek_chat` with the user's content as `messages`, `model: "deepseek-v4-flash"`, and `enable_thinking: false`. Use `model: "auto"` or `deepseek-v4-pro` only when the user explicitly requests it or the task is genuinely high-complexity.
 For long output, use `deepseek_chat_stream`.
 
 ### Current MCP tool map

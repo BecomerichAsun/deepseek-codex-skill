@@ -180,7 +180,7 @@ deepseek-harness
 
 ### 3. 简单文档检查被升成高推理
 
-不要用 `auto` 直接发送大文档。普通 MD 检查建议显式使用：
+默认不要用 `auto`。普通 MD 检查、轻量代码调整、常规审查都建议显式使用：
 
 ```text
 model=deepseek-v4-flash
