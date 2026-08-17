@@ -33,6 +33,12 @@ estimate_cache_hit
 
 如果你的团队已有 `deepseek-harness` 启动脚本，直接使用该脚本作为 MCP command。
 
+如果只是需要生成配置示例，可以运行本仓库脚本：
+
+```bash
+bash scripts/create-mcp-config-example.sh /path/to/deepseek-harness/start.sh
+```
+
 ## 3. 配置 Codex MCP
 
 在 Codex 配置中加入类似配置：
@@ -59,6 +65,12 @@ DEEPSEEK_PEAK_WINDOWS = "09:00-12:00,14:00-18:00"
 ```bash
 mkdir -p ~/.codex/skills
 cp -R skills/deepseek ~/.codex/skills/deepseek
+```
+
+或使用安装脚本：
+
+```bash
+bash scripts/install-skill.sh
 ```
 
 重启或刷新 Codex 后，使用：
@@ -98,4 +110,3 @@ cp -R skills/deepseek ~/.codex/skills/deepseek
 - 使用低成本模型或关闭 thinking。
 - 不修改文件。
 - 最终报告 token、缓存、人民币费用和耗时。
-

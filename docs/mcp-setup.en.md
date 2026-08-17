@@ -33,6 +33,12 @@ estimate_cache_hit
 
 If your team already has a `deepseek-harness` startup script, use that script as the MCP command.
 
+To generate a config snippet from this repository:
+
+```bash
+bash scripts/create-mcp-config-example.sh /path/to/deepseek-harness/start.sh
+```
+
 ## 3. Configure Codex MCP
 
 Add a config block like this to your Codex config:
@@ -59,6 +65,12 @@ Copy `skills/deepseek` into your Codex skills directory:
 ```bash
 mkdir -p ~/.codex/skills
 cp -R skills/deepseek ~/.codex/skills/deepseek
+```
+
+Or run:
+
+```bash
+bash scripts/install-skill.sh
 ```
 
 After restarting or refreshing Codex, invoke:
@@ -98,4 +110,3 @@ Expected behavior:
 - Use a low-cost model or disable thinking.
 - Do not edit files.
 - Report tokens, cache, CNY cost, and elapsed time.
-

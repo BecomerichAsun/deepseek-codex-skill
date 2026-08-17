@@ -54,25 +54,29 @@ For a user-requested multi-attempt exploration, make attempts meaningfully diffe
 
 Prefer one high-signal pass over many overlapping calls. Use separate calls only when the evidence cannot fit safely in one bounded context. Never claim a finding from a timed-out or reasoning-only response until a final answer or local verification supports it.
 
-### Manager mode: Codex orchestrates, DeepSeek executes
+### Manager mode: Codex manages, DeepSeek develops
 
-When this skill is active, treat Codex as the task manager and DeepSeek as the primary analyst. Codex should minimize duplicate reasoning and spend its effort on:
+When this skill is active, treat Codex as the task manager and DeepSeek as the delegated developer. DeepSeek should perform the primary implementation reasoning and produce concrete, bounded code-change guidance. Codex should minimize duplicate development reasoning and spend its effort on:
 
-1. Defining the user's exact task, acceptance criteria, scope boundaries, and evidence packet before each call.
+1. Defining the user's exact task, acceptance criteria, edit scope, forbidden scope, and evidence packet before each call.
 2. Selecting the smallest useful DeepSeek call and preserving the user's latest constraints over older context.
-3. Monitoring for drift: unsupported claims, invented requirements, broad refactors, repeated analysis, ignored acceptance criteria, or output that answers a different task.
-4. Immediately stopping and correcting drift with a short targeted retry that states the violated constraint and supplies only the missing evidence.
-5. Performing only the final evidence check, contradiction check, and concise handoff; do not redo the full analysis unless DeepSeek is unavailable or the result is materially unsafe.
+3. Asking DeepSeek for implementation-ready output: target files, intended edits, patch-style snippets or exact replacement blocks, validation commands, and risks.
+4. Monitoring for drift: unsupported claims, invented files/APIs, broad refactors, repeated analysis, ignored acceptance criteria, or output that answers a different task.
+5. Applying only the in-scope code changes after Codex verifies the target paths and patch intent. DeepSeek recommends or drafts; Codex owns the actual write, tests, browser validation, and final delivery.
+6. Immediately stopping and correcting drift with a short targeted retry that states the violated constraint and supplies only the missing evidence.
+7. Performing only the final evidence check, contradiction check, and concise handoff; do not redo the full implementation reasoning unless DeepSeek is unavailable or the result is materially unsafe.
+
+For coding tasks, do not use DeepSeek merely as a reviewer after Codex already implemented the change. Prefer this loop: Codex frames boundary and evidence → DeepSeek proposes the minimal implementation → Codex applies/verifies → DeepSeek may perform one bounded post-change review only when useful.
 
 #### Context ownership and token budget
 
-- Codex owns project facts, user intent, scope boundaries, acceptance criteria, repository state, and final decisions. DeepSeek owns the delegated reasoning slice only.
+- Codex owns project facts, user intent, scope boundaries, acceptance criteria, repository state, write authorization, validation, and final decisions. DeepSeek owns the delegated developer slice: implementation reasoning, patch proposal, risk notes, and validation suggestions.
 - Codex must construct a compact evidence packet; do not forward the entire conversation, unrelated files, credentials, or historical conclusions. Include only the task, constraints, relevant evidence, expected output schema, and known unknowns.
 - Allocate the budget deliberately: reserve roughly 15–25% of the task effort for Codex orchestration, evidence validation, and correction; use the remaining budget for one primary DeepSeek analysis. Allow at most one targeted correction unless a user explicitly requests more attempts.
 - For multi-attempt exploration, divide the budget across distinct perspectives instead of repeating the same prompt. Stop when additional calls cannot add new evidence or when the output is repeatedly incomplete.
 - Keep Codex's internal reasoning bounded to the acceptance check; do not duplicate DeepSeek's full analysis after a valid result. Keep DeepSeek's prompt bounded to the delegated slice; do not ask it to rediscover project context that Codex already summarized.
 
-Default collaboration loop: local triage → one bounded DeepSeek analysis → Codex evidence/contract check → targeted correction only if needed → final result. Prefer one call over parallel overlapping calls. Declare the task complete only when the output answers the user's request and the acceptance criteria are covered; otherwise report the exact remaining boundary.
+Default coding loop: local triage → one bounded DeepSeek implementation proposal → Codex applies only verified in-scope edits → validation → targeted DeepSeek correction/review only if needed → final result. Default non-coding loop: local triage → one bounded DeepSeek analysis → Codex evidence/contract check → targeted correction only if needed → final result. Prefer one call over parallel overlapping calls. Declare the task complete only when the output answers the user's request and the acceptance criteria are covered; otherwise report the exact remaining boundary.
 
 For simple project-analysis tests, require a small evidence packet (file list, scripts, status, and any named files) and classify every returned observation as `已证实`, `待验证`, or `无证据丢弃`. Never infer the existence of directories, mocks, APIs, or production behavior from naming patterns alone. Suggestions about type boundaries or architecture must be labeled as proposals, not current defects, unless source evidence demonstrates the problem.
 
@@ -94,7 +98,7 @@ Before the first call, create a compact boundary contract containing the user ob
 
 #### File editing boundary
 
-When the DeepSeek workflow leads to file edits, Codex remains fully responsible for write authorization. DeepSeek may recommend an edit, but it must not be treated as permission to modify files.
+When the DeepSeek workflow leads to file edits, DeepSeek should act as the developer that drafts the intended change, but Codex remains fully responsible for write authorization and applying the patch. DeepSeek may recommend or draft an edit, but it must not be treated as permission to modify files outside the declared scope.
 
 Before any write, define the edit scope in the boundary contract:
 

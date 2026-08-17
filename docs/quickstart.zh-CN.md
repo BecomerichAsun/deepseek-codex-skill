@@ -14,11 +14,13 @@ Codex 会负责：
 
 - 建立任务边界。
 - 准备最小证据包。
-- 调用 DeepSeek 分析。
+- 调用 DeepSeek 进行开发实现推理。
+- 要求 DeepSeek 给出文件级修改建议或补丁。
 - 监察 DeepSeek 是否跑偏。
+- 应用经过校验的最小代码改动。
 - 汇总 token、缓存、人民币消耗和结果。
 
-DeepSeek 只负责边界内分析，不直接接管项目。
+DeepSeek 是边界内开发者；Codex 是管理者和验收者。DeepSeek 负责提出怎么改，Codex 负责确认范围、实际写入、运行验证和最终交付。
 
 ## 目录结构
 
@@ -43,6 +45,14 @@ deepseek-codex-skill-project/
 skills/deepseek/
 ```
 
+仓库也提供了脚本，方便快速接入：
+
+```bash
+bash scripts/install-skill.sh
+bash scripts/create-mcp-config-example.sh /path/to/deepseek-harness/start.sh
+bash scripts/check-package.sh
+```
+
 ## 第一步：导入 Skill
 
 把 Skill 复制到 Codex skills 目录：
@@ -50,6 +60,12 @@ skills/deepseek/
 ```bash
 mkdir -p ~/.codex/skills
 cp -R skills/deepseek ~/.codex/skills/deepseek
+```
+
+或直接运行：
+
+```bash
+bash scripts/install-skill.sh
 ```
 
 检查文件是否存在：
@@ -191,4 +207,3 @@ Codex 必须拉回：
 - 高峰期默认阻止。
 - 简单任务使用低成本调用。
 - 最终输出包含 token、缓存、人民币费用和耗时。
-
