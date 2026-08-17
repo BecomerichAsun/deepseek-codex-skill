@@ -9,7 +9,7 @@ It is not a blind delegation tool. The intended workflow is: Codex manages, Deep
 More precisely, it creates a balance between management, cost, and context resources inside Codex:
 
 - Management: Codex owns the objective, boundary, edit scope, evidence packet, drift correction, validation, and final decision.
-- Cost: DeepSeek is called only when useful, with model, thinking, output length, and peak-hour usage controlled by task complexity.
+- Cost: DeepSeek is called only when useful. Flash is preferred by default; thinking is off for lightweight tasks and on for development tasks.
 - Resources: Codex does not forward the whole repository or long chat history; it sends only the smallest useful evidence packet.
 
 The goal is to make DeepSeek a controlled developer resource for Codex, not a replacement for Codex as the task owner.
@@ -19,7 +19,7 @@ The goal is to make DeepSeek a controlled developer resource for Codex, not a re
 The skill focuses on four practical controls:
 
 1. Invocation control: use DeepSeek only when the user explicitly asks for it.
-2. Cost control: choose model, thinking mode, and output budget based on the task.
+2. Cost control: prefer Flash, then choose thinking mode and output budget based on the task.
 3. Project boundary control: define allowed scope, forbidden scope, evidence, and acceptance criteria before each call.
 4. Result control: Codex validates DeepSeek output, applies only verified in-scope edits, detects drift, and corrects the route.
 

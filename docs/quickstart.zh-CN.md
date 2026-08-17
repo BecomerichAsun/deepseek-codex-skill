@@ -180,11 +180,18 @@ deepseek-harness
 
 ### 3. 简单文档检查被升成高推理
 
-默认不要用 `auto`。普通 MD 检查、轻量代码调整、常规审查都建议显式使用：
+默认不要用 `auto`。普通 MD 检查、格式整理、单文件说明建议：
 
 ```text
 model=deepseek-v4-flash
 thinking=off
+```
+
+代码修复、受限文件编辑、接口契约和一般代码审查建议：
+
+```text
+model=deepseek-v4-flash
+thinking=on
 ```
 
 ### 4. DeepSeek 建议改了不该改的内容
@@ -205,5 +212,5 @@ Codex 必须拉回：
 - MCP 工具可调用。
 - 不泄露 API Key。
 - 高峰期默认阻止。
-- 简单任务使用低成本调用。
+- 简单任务使用 Flash/off，开发任务使用 Flash/on。
 - 最终输出包含 token、缓存、人民币费用和耗时。

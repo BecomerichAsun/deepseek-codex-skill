@@ -70,11 +70,11 @@ Codex 不把整个项目、整个聊天记录都发给 DeepSeek，只发完成�
 | 任务类型 | 推荐方式 |
 | --- | --- |
 | 简单文档检查、单文件总结 | `deepseek-v4-flash`，thinking 关闭 |
-| 项目概览、轻量代码检查 | `deepseek-v4-flash`，thinking 关闭 |
-| 多文件契约分析、一般代码审查 | 默认仍优先 `deepseek-v4-flash`，thinking 关闭；必要时再提升 |
+| 项目概览、事实整理、轻量只读检查 | `deepseek-v4-flash`，thinking 关闭 |
+| 代码修复、受限文件编辑、接口契约、一般代码审查 | `deepseek-v4-flash`，thinking 默认开启 |
 | 架构、安全、迁移、复杂调试 | 用户明确或复杂度确实需要时，才使用 Pro/auto 和更高推理预算 |
 
-默认优先 Flash/off。不要让文件内容里的“安全、架构、调试”等词自动把简单任务误升为高成本任务。模型选择要看用户任务本身，而不是文档里出现了什么词。
+默认优先 Flash。thinking 按任务类型决定：轻量任务关闭，开发任务开启。不要让文件内容里的“安全、架构、调试”等词自动把简单任务误升为 Pro。模型选择要看用户任务本身，而不是文档里出现了什么词。
 
 ### 第五步：调用过程展示
 
@@ -83,7 +83,7 @@ Codex 不把整个项目、整个聊天记录都发给 DeepSeek，只发完成�
 ```text
 任务开始：当前项目代码检查
 时间：2026-08-17 13:00:00
-请求参数：model=deepseek-v4-flash；thinking=off；max_tokens=1500
+请求参数：model=deepseek-v4-flash；thinking=on/off；max_tokens=1500
 实际模型/推理：待 MCP 返回
 状态：准备中
 ```
